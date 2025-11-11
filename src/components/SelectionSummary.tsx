@@ -5,10 +5,61 @@ type SelectionSummaryProps = {
   data: SelectionFormValues
   onEdit: () => void
   onRestart: () => void
+  isLoading?: boolean
+  errorMessage?: string
 }
 
-export function SelectionSummary({ data, onEdit, onRestart }: SelectionSummaryProps) {
-  const classLabel = classOptions.find((option) => option.value === data.classId)?.label ?? '—'
+export function SelectionSummary({
+  data,
+  onEdit,
+  onRestart,
+  isLoading = false,
+  errorMessage,
+}: SelectionSummaryProps) {
+  if (isLoading) {
+    return (
+      <div className="summary" role="status" aria-live="polite">
+        <h2>Summary</h2>
+        <p className="muted">Loading the latest selection...</p>
+      </div>
+    )
+  }
+
+  if (errorMessage) {
+    return (
+      <div className="summary" role="alert">
+        <h2>Summary</h2>
+        <p className="muted">{errorMessage}</p>
+        <div className="actions">
+          <button type="button" onClick={onRestart}>
+            Try Again
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  const isInvalidSelection =
+    !data.studentName.trim() || !data.classId.trim() || !data.subject.trim()
+
+  if (isInvalidSelection) {
+    return (
+      <div className="summary" role="alert">
+        <h2>Summary</h2>
+        <p className="muted">
+          Selection details are incomplete. Please update the form to review your summary.
+        </p>
+
+        <div className="actions">
+          <button type="button" onClick={onRestart}>
+            Start Over
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  const classLabel = classOptions.find((option) => option.value === data.classId)?.label ?? '--'
 
   return (
     <div className="summary">
@@ -43,4 +94,3 @@ export function SelectionSummary({ data, onEdit, onRestart }: SelectionSummaryPr
     </div>
   )
 }
-
